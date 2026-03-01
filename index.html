@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oga Studio | Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Styles personnalisés -->
+    <style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-[#050505] text-white font-['Inter',sans-serif] selection:bg-blue-500 selection:text-white;
+                overflow-x: hidden;
+            }
+        }
+        @layer utilities {
+            .shadow-3xl {
+                box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+            }
+        }
+    </style>
+
+    <!-- React, ReactDOM, Babel & Framer Motion CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // Composant Icone Lucide pour HTML autonome
+        const Icon = ({ name, size = 24, className = "", fill = "none" }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (iconRef.current) {
+                    lucide.createIcons({
+                        attrs: {
+                            stroke: "currentColor",
+                            "stroke-width": 2,
+                            "stroke-linecap": "round",
+                            "stroke-linejoin": "round",
+                            fill: fill,
+                            width: size,
+                            height: size,
+                        },
+                        nameAttr: "data-lucide",
+                        icons: lucide.icons
+                    });
+                }
+            }, [name, size, fill]);
+
+            return <i data-lucide={name} className={className} ref={iconRef}></i>;
+        };
+
+        const Navbar = () => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const contactUrl = "https://linktr.ee/tooga.pro";
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { name: 'Impact', href: '#impact' },
+                { name: 'Workflow', href: '#workflow' },
+                { name: 'Projets', href: '#projets' },
+                { name: 'Témoignages', href: '#temoignages' },
+            ];
+
+            return (
+                <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? 'bg-black/90 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'}`}>
+                    <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                        <div className="text-xl font-black tracking-tighter uppercase italic flex items-center gap-1 group cursor-pointer">
+                            <span className="group-hover:text-blue-500 transition-all duration-300 transform group-hover:-translate-y-0.5">Oga</span>
+                            <span className="text-blue-500 underline decoration-2 underline-offset-4 group-hover:text-white transition-all duration-300 transform group-hover:translate-y-0.5">Studio</span>
+                        </div>
+
+                        <div className="hidden md:flex gap-8 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                            {navLinks.map((link) => (
+                                <a key={link.name} href={link.href} className="hover:text-white transition-colors relative group py-2">
+                                    {link.name}
+                                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-blue-500 transition-all duration-300 group-hover:w-full"></span>
+                                </a>
+                            ))}
+                        </div>
+
+                        <div className="hidden md:block">
+                            <button onClick={() => window.open(contactUrl, '_blank')} className="bg-white text-black px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-all transform hover:scale-105 shadow-lg border border-transparent hover:border-blue-400">
+                                Contactez-moi !
+                            </button>
+                        </div>
+
+                        <button className="md:hidden text-white" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                            {isMobileMenuOpen ? <Icon name="x" /> : <Icon name="menu" />}
+                        </button>
+                    </div>
+
+                    <AnimatePresence>
+                        {isMobileMenuOpen && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-40 md:hidden flex flex-col items-center justify-center space-y-10">
+                                {navLinks.map((link) => (
+                                    <a key={link.name} href={link.href} className="text-3xl font-black uppercase italic tracking-tighter hover:text-blue-500" onClick={() => setIsMobileMenuOpen(false)}>
+                                        {link.name}
+                                    </a>
+                                ))}
+                                <button onClick={() => window.open(contactUrl, '_blank')} className="bg-blue-600 text-white px-10 py-4 rounded-full text-lg font-black uppercase tracking-widest">
+                                    Contactez-moi !
+                                </button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </nav>
+            );
+        };
+
+        const Hero = () => {
+            const contactUrl = "https://linktr.ee/tooga.pro";
+            return (
+                <section className="relative pt-32 pb-20 px-6 overflow-hidden flex flex-col items-center justify-center min-h-[85vh]">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-blue-600/10 blur-[130px] rounded-full -z-10"></div>
+                    <div className="max-w-5xl mx-auto text-center relative">
+                        <div className="mb-8 flex justify-center">
+                            <div className="relative group">
+                                <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full blur opacity-20 group-hover:opacity-60 transition duration-700"></div>
+                                <div className="relative w-28 h-28 md:w-32 md:h-32 rounded-full border border-white/10 overflow-hidden bg-zinc-900 shadow-2xl transition-all duration-500 group-hover:scale-105">
+                                    <img src="images/profile.jpg" alt="Nathan Morin" className="w-full h-full object-cover object-[center_15%]" />
+                                </div>
+                                <div className="absolute bottom-1 right-1 bg-green-500 w-4 h-4 rounded-full border-2 border-[#050505]"></div>
+                            </div>
+                        </div>
+
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-500/20 bg-blue-500/5 text-blue-400 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] mb-8 animate-pulse">
+                            <Icon name="zap" size={12} fill="currentColor" /> Partenaire de Croissance Stratégique
+                        </div>
+                        
+                        <h1 className="text-3xl md:text-5xl lg:text-7xl font-black leading-[1] tracking-tighter mb-8 uppercase italic">
+                            JE NE MONTE PAS <br />
+                            <span className="relative inline-block text-blue-500">DE VIDÉOS.</span> <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-blue-600 to-white">JE SCALE VOTRE AUDIENCE.</span>
+                        </h1>
+
+                        <p className="text-gray-400 text-base md:text-lg max-w-xl mx-auto mb-12 leading-relaxed font-medium">
+                            J'optimise tes vidéos pour l'<span className="text-white font-bold underline decoration-blue-500/50">algorithme</span>. Capte l'attention <span className="text-white font-bold underline decoration-blue-500/50">immédiatement</span>. Supprime les longueurs. Maximise ton <span className="text-white font-bold underline decoration-blue-500/50">temps de visionnage</span>.
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row gap-5 justify-center">
+                            <button onClick={() => window.open(contactUrl, '_blank')} className="bg-blue-600 hover:bg-white hover:text-black text-white px-8 py-4 rounded-2xl font-black text-lg transition-all shadow-xl shadow-blue-600/20 flex items-center gap-3 group">
+                                Réserver mon appel <Icon name="arrow-right" className="group-hover:translate-x-1.5 transition-transform" />
+                            </button>
+                            <button onClick={() => document.getElementById('projets').scrollIntoView({ behavior: 'smooth' })} className="border border-white/10 hover:bg-white/5 text-white px-8 py-4 rounded-2xl font-black text-lg transition-all">
+                                Voir les exemples
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const ImpactStats = () => {
+            const stats = [
+                { value: "x3", label: "Productivité" },
+                { value: "+200%", label: "Vues Moyennes" },
+                { value: "+20%", label: "Watch Time" }
+            ];
+            return (
+                <section id="impact" className="py-20 bg-zinc-950 border-y border-white/5">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+                            {stats.map((stat, idx) => (
+                                <div key={idx} className="flex flex-col items-center md:items-start space-y-5">
+                                    <div className="p-3.5 bg-blue-500/10 rounded-xl text-blue-500"><Icon name="bar-chart-3" size={28} /></div>
+                                    <div className="text-center md:text-left">
+                                        <h3 className="text-5xl font-black tracking-tighter text-blue-500 italic uppercase leading-none mb-2">{stat.value}</h3>
+                                        <p className="text-white font-black uppercase tracking-widest text-[11px]">{stat.label}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Workflow = () => {
+            const steps = [
+                { step: "01", title: "Réception rushs", desc: "Réception par Swisstransfert ou Google Drive.", icon: <img src="images/google-drive.svg" className="w-24 h-24 opacity-30" /> },
+                { step: "02", title: "Montage Stratégique", desc: "Storytelling et Sound Design immersif.", icon: <Icon name="film" size={64} className="text-blue-500 opacity-20" /> },
+                { step: "03", title: "Feedback Chirurgical", desc: "Révisions à la seconde près via Frame.io", icon: <span className="text-7xl opacity-20">👀</span> },
+                { step: "04", title: "LIVRAISON", desc: "Export Master prêt pour l'upload.", icon: <span className="text-7xl opacity-20">✅</span> }
+            ];
+            return (
+                <section id="workflow" className="py-32 px-6 max-w-7xl mx-auto">
+                    <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter mb-20">WORKFLOW <br /><span className="text-blue-500 underline decoration-4 underline-offset-[12px] uppercase">Zéro Friction</span></h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {steps.map((item, i) => (
+                            <div key={i} className="p-8 md:p-10 rounded-[2.5rem] bg-gradient-to-b from-white/5 to-transparent border border-white/5 hover:border-blue-500/40 transition-all group relative overflow-hidden">
+                                <div className="absolute -right-4 -bottom-4 transform rotate-12 group-hover:rotate-0 transition-all">{item.icon}</div>
+                                <div className="text-blue-500 font-black text-3xl mb-6 italic">{item.step}</div>
+                                <h4 className="text-xl font-black mb-4 uppercase tracking-tighter">{item.title}</h4>
+                                <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        const CaseStudies = () => {
+            const longForm = [
+                { id: "Isw4HWYyKM0", title: "Explosion des vues", category: "Loann LV", metric: "x3", label: "vues depuis le début de sa chaîne" },
+                { id: "bZiMuGMiiF0", title: "Optimisation Rétention", category: "Ananas musclé", metric: "+20%", label: "watchtime moyen" },
+                { id: "x-4ySAcZr6s", title: "Scale de Productivité", category: "Loann LV", metric: "x2", label: "productivité / fréquence" }
+            ];
+            return (
+                <section id="projets" className="py-24 bg-zinc-950">
+                    <div className="max-w-7xl mx-auto px-6">
+                        <h2 className="text-3xl md:text-6xl font-black italic tracking-tighter uppercase mb-20">Exemples / Études de cas</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-28">
+                            {longForm.map((video) => (
+                                <div key={video.id} className="bg-zinc-900/40 rounded-[2rem] p-4 border border-white/5 hover:border-blue-500/30 transition-all">
+                                    <div className="aspect-video rounded-2xl overflow-hidden mb-6">
+                                        <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${video.id}`} allowFullScreen></iframe>
+                                    </div>
+                                    <h4 className="text-xl font-black uppercase mb-5">{video.title}</h4>
+                                    <div className="flex items-center gap-4 bg-white/[0.03] p-4 rounded-xl">
+                                        <span className="text-blue-500 font-black text-3xl italic">{video.metric}</span>
+                                        <span className="text-[10px] text-gray-500 font-black uppercase tracking-widest leading-none">{video.label}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        <div id="temoignages" className="bg-gradient-to-br from-blue-600/10 via-zinc-900 to-transparent p-6 md:p-12 rounded-[3rem] border border-blue-500/10 relative overflow-hidden mb-32">
+                            <div className="flex flex-col lg:flex-row gap-12 items-center">
+                                <div className="flex-1">
+                                    <div className="flex items-center gap-6 mb-8">
+                                        <div className="w-20 h-20 rounded-full border-4 border-blue-600 overflow-hidden"><img src="images/loann-lv.png" className="w-full h-full object-cover" /></div>
+                                        <div><h4 className="text-2xl font-black italic uppercase">LOANN LV</h4><p className="text-blue-500 text-xs font-black uppercase italic">Youtubeur Business</p></div>
+                                    </div>
+                                    <div className="flex flex-col"><span className="text-6xl md:text-8xl font-black italic text-transparent bg-clip-text bg-gradient-to-b from-white to-blue-600 leading-none">220K</span><span className="text-2xl font-black uppercase italic text-blue-400">ABONNÉS</span></div>
+                                </div>
+                                <div className="aspect-[9/16] w-full max-w-[280px] rounded-[2.5rem] overflow-hidden border-4 border-white/5"><iframe className="w-full h-full" src="https://www.youtube.com/embed/1bquAnzzwqw"></iframe></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="py-20 border-t border-white/5">
+                <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12">
+                    <div className="text-2xl font-black tracking-tighter uppercase italic">Oga <span className="text-blue-500 underline">Studio</span></div>
+                    <div className="flex flex-wrap justify-center gap-6 md:gap-12 text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">
+                        <a href="https://x.com/oga_td" target="_blank" className="hover:text-white">Twitter (X)</a>
+                        <a href="https://www.linkedin.com/in/nathan-morin-454a9823a/" target="_blank" className="hover:text-white">LinkedIn</a>
+                        <a href="https://www.instagram.com/oga_editing/" target="_blank" className="hover:text-white">Instagram</a>
+                    </div>
+                    <div className="text-center md:text-right text-[9px] text-zinc-800 font-mono uppercase tracking-widest">&copy; {new Date().getFullYear()} / Oga Studio Portfolio</div>
+                </div>
+            </footer>
+        );
+
+        const App = () => (
+            <div className="min-h-screen">
+                <Navbar />
+                <Hero />
+                <ImpactStats />
+                <Workflow />
+                <CaseStudies />
+                <Footer />
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
